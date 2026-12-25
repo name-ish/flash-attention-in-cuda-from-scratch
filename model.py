@@ -54,8 +54,19 @@ __global__ void row_max(const float* matrix, float* out, int rows, int cols) {
     }
 }
 
-# Step 5 - row_sum (not yet solved)
-# TODO: implement
+# Step 5 - row_sum
+__global__ void row_sum(const float* matrix, float* out, int rows, int cols) {
+    // TODO: write out[r] = sum of matrix row r
+    int r = blockDim.x*blockIdx.x + threadIdx.x;
+
+    if(r<rows){
+        float sum = matrix[r*cols];
+        for(int i = 1; i<cols; i++){
+            sum += matrix[r*cols + i];
+        }
+        out[r] = sum;
+    }
+}
 
 # Step 6 - dot_product (not yet solved)
 # TODO: implement
