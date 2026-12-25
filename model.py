@@ -36,8 +36,23 @@ __global__ void elementwise_exp(float* a, int n) {
     }
 }
 
-# Step 4 - row_max (not yet solved)
-# TODO: implement
+# Step 4 - row_max
+__global__ void row_max(const float* matrix, float* out, int rows, int cols) {
+    // TODO: compute the max of each row and write it to out[r].
+    int r = blockIdx.x * blockDim.x + threadIdx.x;
+    
+    if(r<rows){
+
+        float maxVal = matrix[r*cols];
+
+        for(int i = 1; i<cols; i++){
+            float val = matrix[r*cols + i];
+            if(val>maxVal) maxVal = val;
+        }
+
+        out[r] = maxVal;
+    }
+}
 
 # Step 5 - row_sum (not yet solved)
 # TODO: implement
