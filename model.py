@@ -168,8 +168,56 @@ __global__ void pv_matmul(const float* p, const float* v, float* out, int seq_le
     }
 }
 
-# Step 12 - naive_attention (not yet solved)
-# TODO: implement
+# Step 12 - naive_attention
+void naive_attention(
+    const float* d_q,
+    const float* d_k,
+    const float* d_v,
+    float* d_out,
+    int seq_len,
+    int head_dim
+) {
+    // Allocate intermediate scores matrix
+    float* d_scores;
+
+    cudaMalloc(
+        &d_scores,
+        seq_len * seq_len * sizeof(float)
+    );
+
+    // Configure 2D CUDA blocks
+    dim3 block(8, 8);
+
+    // Stage 1: QK scores
+    dim3 grid_qk(
+        (seq_len + 7) / 8,
+        (seq_len + 7) / 8
+    );
+
+    qk_scores<<<grid_qk, block>>>(
+        d_q, d_k, d_scores, seq_len, head_dim
+    );
+
+    // Stage 2: Row-wise softmax
+    int threads = 128;
+    int blocks = (seq_len + threads - 1) / threads;
+
+    softmax_rows<<<blocks, threads>>>(
+        d_scores, seq_len, seq_len
+    );
+
+    // Stage 3: PV matrix multiplication
+    dim3 grid_pv(
+        (head_dim + 7) / 8,
+        (seq_len + 7) / 8
+    );
+
+    pv_matmul<<<grid_pv, block>>>(
+        d_scores, d_v, d_out, seq_len, head_dim
+    );
+
+    cudaFree(d_scores);
+}
 
 # Step 13 - online_max (not yet solved)
 # TODO: implement
