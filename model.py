@@ -125,8 +125,33 @@ __global__ void qk_scores(const float* q, const float* k, float* scores, int seq
 
 }
 
-# Step 10 - softmax_rows (not yet solved)
-# TODO: implement
+# Step 10 - softmax_rows
+__global__ void softmax_rows(float* matrix, int rows, int cols) {
+    // TODO: implement numerically stable row-wise softmax in place
+    int r = blockDim.x*blockIdx.x + threadIdx.x;
+    
+    if(r<rows && cols>0){
+        float maxVal = matrix[r*cols];
+        for(int i = 1; i<cols; i++){
+            if(maxVal<matrix[r*cols+i]){
+                maxVal = matrix[r*cols+i];
+            }
+        }
+        
+
+        float sum = 0.0;
+
+        for(int i = 0; i<cols; i++){
+            matrix[r*cols+i] = expf(matrix[r*cols+i] - maxVal);
+            sum += matrix[r*cols+i];
+        }
+
+        for(int i = 0; i<cols; i++){
+            matrix[r*cols+i] /=sum; 
+
+        }
+    }
+}
 
 # Step 11 - pv_matmul (not yet solved)
 # TODO: implement
