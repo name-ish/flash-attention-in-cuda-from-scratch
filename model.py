@@ -219,8 +219,40 @@ void naive_attention(
     cudaFree(d_scores);
 }
 
-# Step 13 - online_max (not yet solved)
-# TODO: implement
+# Step 13 - online_max
+__device__ float online_max(float old_max, float new_val) {
+
+    // Case 1: Both are NaN
+    if (isnan(old_max) && isnan(new_val)) {
+        return NAN;
+    }
+
+    // Case 2: Only old_max is NaN
+    if (isnan(old_max)) {
+        return new_val;
+    }
+
+    // Case 3: Only new_val is NaN
+    if (isnan(new_val)) {
+        return old_max;
+    }
+
+    // Case 4: Both are valid numbers or infinities
+    if (new_val > old_max) {
+        return new_val;
+    }
+
+    if (old_max > new_val) {
+        return old_max;
+    }
+
+    // Case 5: Equal values, including signed zero
+    if (old_max == 0.0f && new_val == 0.0f) {
+        return 0.0f;
+    }
+
+    return old_max;
+}
 
 # Step 14 - correction_factor (not yet solved)
 # TODO: implement
