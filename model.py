@@ -153,8 +153,20 @@ __global__ void softmax_rows(float* matrix, int rows, int cols) {
     }
 }
 
-# Step 11 - pv_matmul (not yet solved)
-# TODO: implement
+# Step 11 - pv_matmul
+__global__ void pv_matmul(const float* p, const float* v, float* out, int seq_len, int head_dim) {
+    // TODO: compute out[i, d] = sum_j p[i, j] * v[j, d]
+    int c = blockDim.x*blockIdx.x + threadIdx.x;
+    int r = blockDim.y*blockIdx.y + threadIdx.y;
+
+    if(r<seq_len && c<head_dim){
+        float sum = 0.0;
+        for(int i = 0; i<seq_len; i++){
+            sum += p[r*seq_len+i]*v[i*head_dim+c]; 
+        }
+        out[r*head_dim+c] = sum;
+    }
+}
 
 # Step 12 - naive_attention (not yet solved)
 # TODO: implement
